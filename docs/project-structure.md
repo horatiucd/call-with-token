@@ -15,4 +15,4 @@ docs/                                           Project documentation
 
 ## Current state
 
-Only the application entry points (`ClientApplication`, `ServiceApplication`) exist so far. As features are added, each should live in its own package under the module's base package, containing whatever it needs (controller, service, model, etc.) rather than being split across shared `controller`/`service`/`repository` packages.
+Each module has a `greeting` feature package; `service` also has a `security` package. As features are added, each should live in its own package under the module's base package, containing whatever it needs (controller, service, model, etc.) rather than being split across shared `controller`/`service`/`repository` packages.
