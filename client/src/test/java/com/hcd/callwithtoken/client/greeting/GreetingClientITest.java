@@ -9,6 +9,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 import java.io.IOException;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -22,7 +23,7 @@ class GreetingClientITest {
 
     @BeforeAll
     static void startService() throws IOException {
-        service = new ServiceStub("call-with-token-client", "test-secret");
+        service = new ServiceStub("call-with-token-client", "test-secret", Duration.ofMinutes(5));
     }
 
     @AfterAll

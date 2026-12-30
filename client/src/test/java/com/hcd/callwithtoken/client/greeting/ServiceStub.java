@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 
 class ServiceStub implements AutoCloseable {
@@ -17,9 +18,13 @@ class ServiceStub implements AutoCloseable {
 
     private final HttpServer server;
     private final String expectedBasicAuthorization;
+    private final Duration tokenLifetime;
     private final AtomicInteger issuedTokens = new AtomicInteger();
 
-    ServiceStub(final String clientId, final String clientSecret) throws IOException {
+    ServiceStub(String clientId,
+                String clientSecret,
+                Duration tokenLifetime) throws IOException {
+        this.tokenLifetime = tokenLifetime;
         expectedBasicAuthorization = "Basic " + HttpHeaders.encodeBasicAuth(clientId, clientSecret, StandardCharsets.UTF_8);
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext("/oauth2/token", this::issueToken);
@@ -46,7 +51,7 @@ class ServiceStub implements AutoCloseable {
                 form.contains("grant_type=client_credentials")) {
             issuedTokens.incrementAndGet();
             respond(exchange, 200, """
-                    {"access_token":"%s","token_type":"Bearer","expires_in":300}""".formatted(TOKEN));
+                    {"access_token":"%s","token_type":"Bearer","expires_in":%d}""".formatted(TOKEN, tokenLifetime.toSeconds()));
         } else {
             respond(exchange, 401, """
                     {"error":"invalid_client"}""");
